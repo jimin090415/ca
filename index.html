@@ -151,7 +151,7 @@
     </div>
 
     <div class="image-box">
-      <img id="charImage" alt="캐릭터 사진" crossOrigin="anonymous">
+      <img id="charImage" alt="캐릭터 사진">
     </div>
 
     <div class="info-container" id="infoContainer">
@@ -169,52 +169,52 @@
   </div>
 
   <script>
-    // 💡 실제 짱구 및 도라에몽 공식 스타일 이미지 주소로 교체 완료!
+    // 💡 주소 대신 내 폴더 안의 실제 이미지 파일 이름으로 연결!
     const CHARACTER_DATA = [
       {
-        image: "https://i.namu.wiki/i/7_Z1v99x3V6j5f6X2mB_kH49xQoWcT4GVEfT-7W3FqG3wXJ1v3oX8u2c5d4e7f6g.webp", 
+        image: "shin.jpg", 
         name: "신짱구",
         quote: "“예쁜 누나! 혹시 피망 좋아하세요~? 🫑”",
         desc: "엉뚱하고 유쾌하지만 가족과 흰둥이를 누구보다 아끼는 5살 장난꾸러기"
       },
       {
-        image: "https://i.namu.wiki/i/5vG5R2x7m9B6f3X2mB_kH49xQoWcT4GVEfT-7W3FqG3wXJ1v3oX8u2c5d4e7f6g.webp",
+        image: "kazama.jpg",
         name: "김철수",
         quote: "“난 짱구 너랑 수준이 달라서 안 놀아! (하면서 같이 놈) 😤”",
         desc: "공부도 잘하고 엘리트 같지만 은근히 허당미가 넘치는 귀여운 츤데레"
       },
       {
-        image: "https://i.namu.wiki/i/3_Y2v99x3V6j5f6X2mB_kH49xQoWcT4GVEfT-7W3FqG3wXJ1v3oX8u2c5d4e7f6g.webp",
+        image: "bo.jpg",
         name: "맹구",
         quote: "“웅아... 내 돌멩이 컬렉션을 보여줄게... 🪨”",
         desc: "말은 느리지만 가끔 핵심을 찌르는 통찰력을 보여주는 미스터리 사색가"
       },
       {
-        image: "https://i.namu.wiki/i/1_X2v99x3V6j5f6X2mB_kH49xQoWcT4GVEfT-7W3FqG3wXJ1v3oX8u2c5d4e7f6g.webp",
+        image: "masao.jpg",
         name: "훈이",
         quote: "“으앙! 또 짱구가 내 간식을 뺏어 먹었어! 😭”",
         desc: "눈물도 많고 겁도 많지만 주먹밥을 닮아 친근하고 다정한 친구"
       },
       {
-        image: "https://i.namu.wiki/i/9_A2v99x3V6j5f6X2mB_kH49xQoWcT4GVEfT-7W3FqG3wXJ1v3oX8u2c5d4e7f6g.webp",
+        image: "doraemon.jpg",
         name: "도라에몽",
         quote: "“진구야! 또 무슨 일이야? 이번만 도와주는 거다! 🐱”",
         desc: "진구를 위해서라면 주머니에서 어떤 4차원 도구든 꺼내주는 든든한 단짝 친구"
       },
       {
-        image: "https://i.namu.wiki/i/8_B2v99x3V6j5f6X2mB_kH49xQoWcT4GVEfT-7W3FqG3wXJ1v3oX8u2c5d4e7f6g.webp",
+        image: "nobita.jpg",
         name: "노진구",
         quote: "“도라에몽~! 퉁퉁이가 또 내 장난감 뺏어갔어, 도구 좀 꺼내줘! 🥺”",
         desc: "공부도 운동도 꼴등이지만 실수를 반성하고 다시 일어설 줄 아는 순수함 100% 소년"
       },
       {
-        image: "https://i.namu.wiki/i/6_C2v99x3V6j5f6X2mB_kH49xQoWcT4GVEfT-7W3FqG3wXJ1v3oX8u2c5d4e7f6g.webp",
+        image: "takeshi.jpg",
         name: "퉁퉁이",
         quote: "“내 노래를 들어라~! 내 노래는 우주 최고다! 🎤”",
         desc: "노래 실력은 끔찍하지만 의외로 의리가 있고 동생을 엄청 아끼는 골목대장"
       },
       {
-        image: "https://i.namu.wiki/i/4_D2v99x3V6j5f6X2mB_kH49xQoWcT4GVEfT-7W3FqG3wXJ1v3oX8u2c5d4e7f6g.webp",
+        image: "shizuka.jpg",
         name: "신이슬",
         quote: "“진구야, 힘내! 넌 할 수 있을 거야. 🌸”",
         desc: "피아노 연주와 군고구마를 좋아하는 모두의 친절하고 상냥한 아이돌"
@@ -269,7 +269,7 @@
         charDesc.textContent = chosen.desc;
         infoContainer.style.display = "block";
 
-        // 캐릭터 시그니처 색상에 맞춰 배경과 이름 배지 색 자동 매칭
+        // 내 컴퓨터 파일이므로 보안 에러 없이 부드럽게 배경색이 바뀝니다!
         try {
           const color = colorThief.getColor(charImage);
           document.body.style.background = `rgba(${color[0]}, ${color[1]}, ${color[2]}, 0.15)`;
@@ -281,9 +281,8 @@
         }
       };
       
-      // 나무위키 등 외부 이미지 로딩 실패 대비 예외 처리
       charImage.onerror = () => {
-        loading.textContent = "앗, 이미지를 가져오지 못했어요. 다음 버튼을 눌러보세요! 😢";
+        loading.textContent = `앗, 폴더에 '${chosen.image}' 파일이 있는지 확인해 주세요! 😢`;
         newCharBtn.disabled = false;
       };
     }

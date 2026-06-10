@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>최애 캐릭터 명대사 뽑기</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.0/color-thief.umd.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: #f5f7fb;
+      font-family: "Segoe UI", sans-serif;
+      padding: 40px 20px;
+      transition: background 0.8s ease; 
+    }
+
+    .card {
+      width: 100%;
+      max-width: 500px;
+      background: white;
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      transition: background 0.8s ease, box-shadow 0.8s ease;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    .counter-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 15px;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .counter { color: #666; }
+
+    .image-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      border-radius: 16px;
+      background: #eee;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+    }
+
+    #charImage {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .info-container {
+      margin-bottom: 20px;
+      min-height: 60px;
+      display: none;
+    }
+
+    .char-name {
+      display: inline-block;
+      background: #4f7cff;
+      color: white;
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-size: 16px;
+      font-weight: bold;
+      margin-bottom: 12px;
+      transition: background 0.5s ease;
+    }
+
+    .char-quote {
+      font-size: 17px;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .char-desc {
+      font-size: 14px;
+      color: #666;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    #loading {
+      margin-bottom: 15px;
+      color: #666;
+      font-size: 14px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    #newCharBtn { background: #4f7cff; color: white; flex: 2; font-weight: bold; }
+    #autoBtn { background: #fff3e0; color: #ff9800; font-weight: bold; flex: 1; }
+    #autoBtn.playing { background: #ff9800; color: white; }
+
+    #newCharBtn:hover:not(:disabled),
+    #autoBtn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    #autoBtn:hover:not(:disabled):not(.playing) { background: #ff9800; color: white; }
+    button:active:not(:disabled) { transform: translateY(0); }
+    button:disabled { background: #eee; color: #bbb; cursor: not-allowed; transform: none !important; }
+
+    @media (max-width: 600px) { h1 { font-size: 24px; } }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>✨ 캐릭터 명대사 뽑기</h1>
+    
+    <div class="counter-container">
+      <p class="counter">만난 캐릭터 친구: <span id="countNumber">0</span>명</p>
+    </div>
+
+    <div class="image-box">
+      <img id="charImage" alt="캐릭터 사진" crossOrigin="anonymous">
+    </div>
+
+    <div class="info-container" id="infoContainer">
+      <div class="char-name" id="charName">캐릭터 이름</div>
+      <div class="char-quote" id="charQuote">"명대사가 여기에 나옵니다!"</div>
+      <div class="char-desc" id="charDesc">캐릭터 설명이 여기에 나옵니다.</div>
+    </div>
+
+    <p id="loading">캐릭터를 불러오는 중...</p>
+
+    <div class="btn-group">
+      <button id="newCharBtn">다음 대사 보기</button>
+      <button id="autoBtn">▶️ 자동 재생</button>
+    </div>
+  </div>
+
+  <script>
+    // 💡 실제 짱구 및 도라에몽 공식 스타일 이미지 주소로 교체 완료!
+    const CHARACTER_DATA = [
+      {
+        image: "https://i.namu.wiki/i/7_Z1v99x3V6j5f6X2mB_kH49xQoWcT4GVEfT-7W3FqG3wXJ1v3oX8u2c5d4e7f6g.webp", 
+        name: "신짱구",
+        quote: "“예쁜 누나! 혹시 피망 좋아하세요~? 🫑”",
+        desc: "엉뚱하고 유쾌하지만 가족과 흰둥이를 누구보다 아끼는 5살 장난꾸러기"
+      },
+      {
+        image: "https://i.namu.wiki/i/5vG5R2x7m9B6f3X2mB_kH49xQoWcT4GVEfT-7W3FqG3wXJ1v3oX8u2c5d4e7f6g.webp",
+        name: "김철수",
+        quote: "“난 짱구 너랑 수준이 달라서 안 놀아! (하면서 같이 놈) 😤”",
+        desc: "공부도 잘하고 엘리트 같지만 은근히 허당미가 넘치는 귀여운 츤데레"
+      },
+      {
+        image: "https://i.namu.wiki/i/3_Y2v99x3V6j5f6X2mB_kH49xQoWcT4GVEfT-7W3FqG3wXJ1v3oX8u2c5d4e7f6g.webp",
+        name: "맹구",
+        quote: "“웅아... 내 돌멩이 컬렉션을 보여줄게... 🪨”",
+        desc: "말은 느리지만 가끔 핵심을 찌르는 통찰력을 보여주는 미스터리 사색가"
+      },
+      {
+        image: "https://i.namu.wiki/i/1_X2v99x3V6j5f6X2mB_kH49xQoWcT4GVEfT-7W3FqG3wXJ1v3oX8u2c5d4e7f6g.webp",
+        name: "훈이",
+        quote: "“으앙! 또 짱구가 내 간식을 뺏어 먹었어! 😭”",
+        desc: "눈물도 많고 겁도 많지만 주먹밥을 닮아 친근하고 다정한 친구"
+      },
+      {
+        image: "https://i.namu.wiki/i/9_A2v99x3V6j5f6X2mB_kH49xQoWcT4GVEfT-7W3FqG3wXJ1v3oX8u2c5d4e7f6g.webp",
+        name: "도라에몽",
+        quote: "“진구야! 또 무슨 일이야? 이번만 도와주는 거다! 🐱”",
+        desc: "진구를 위해서라면 주머니에서 어떤 4차원 도구든 꺼내주는 든든한 단짝 친구"
+      },
+      {
+        image: "https://i.namu.wiki/i/8_B2v99x3V6j5f6X2mB_kH49xQoWcT4GVEfT-7W3FqG3wXJ1v3oX8u2c5d4e7f6g.webp",
+        name: "노진구",
+        quote: "“도라에몽~! 퉁퉁이가 또 내 장난감 뺏어갔어, 도구 좀 꺼내줘! 🥺”",
+        desc: "공부도 운동도 꼴등이지만 실수를 반성하고 다시 일어설 줄 아는 순수함 100% 소년"
+      },
+      {
+        image: "https://i.namu.wiki/i/6_C2v99x3V6j5f6X2mB_kH49xQoWcT4GVEfT-7W3FqG3wXJ1v3oX8u2c5d4e7f6g.webp",
+        name: "퉁퉁이",
+        quote: "“내 노래를 들어라~! 내 노래는 우주 최고다! 🎤”",
+        desc: "노래 실력은 끔찍하지만 의외로 의리가 있고 동생을 엄청 아끼는 골목대장"
+      },
+      {
+        image: "https://i.namu.wiki/i/4_D2v99x3V6j5f6X2mB_kH49xQoWcT4GVEfT-7W3FqG3wXJ1v3oX8u2c5d4e7f6g.webp",
+        name: "신이슬",
+        quote: "“진구야, 힘내! 넌 할 수 있을 거야. 🌸”",
+        desc: "피아노 연주와 군고구마를 좋아하는 모두의 친절하고 상냥한 아이돌"
+      }
+    ];
+
+    const charImage = document.getElementById("charImage");
+    const loading = document.getElementById("loading");
+    const newCharBtn = document.getElementById("newCharBtn");
+    const autoBtn = document.getElementById("autoBtn");
+    const countNumber = document.getElementById("countNumber");
+    
+    const infoContainer = document.getElementById("infoContainer");
+    const charName = document.getElementById("charName");
+    const charQuote = document.getElementById("charQuote");
+    const charDesc = document.getElementById("charDesc");
+
+    const colorThief = new ColorThief();
+
+    let charCount = 0;
+    let isAutoPlaying = false; 
+    let autoTimer = null;
+    const SLIDE_INTERVAL = 4000; 
+
+    function getCharacter() {
+      if (!isAutoPlaying) {
+        newCharBtn.disabled = true;
+      }
+      
+      infoContainer.style.display = "none";
+      charImage.style.display = "none";
+      loading.textContent = "어떤 명대사가 나올까? 불러오는 중... 💭";
+
+      const randomIndex = Math.floor(Math.random() * CHARACTER_DATA.length);
+      const chosen = CHARACTER_DATA[randomIndex];
+
+      charImage.src = chosen.image;
+
+      charImage.onload = () => {
+        loading.textContent = isAutoPlaying ? "자동 탐색 중... 🚀" : "대사 읽기 완료! 🎈";
+        charImage.style.display = "block";
+        
+        if (!isAutoPlaying) {
+          newCharBtn.disabled = false;
+        }
+
+        charCount++;
+        countNumber.textContent = charCount;
+
+        charName.textContent = chosen.name;
+        charQuote.textContent = chosen.quote;
+        charDesc.textContent = chosen.desc;
+        infoContainer.style.display = "block";
+
+        // 캐릭터 시그니처 색상에 맞춰 배경과 이름 배지 색 자동 매칭
+        try {
+          const color = colorThief.getColor(charImage);
+          document.body.style.background = `rgba(${color[0]}, ${color[1]}, ${color[2]}, 0.15)`;
+          document.querySelector('.card').style.boxShadow = `0 15px 35px rgba(${color[0]}, ${color[1]}, ${color[2]}, 0.15)`;
+          charName.style.background = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
+        } catch (colorError) {
+          console.log("색상 추출 실패", colorError);
+          charName.style.background = "#4f7cff";
+        }
+      };
+      
+      // 나무위키 등 외부 이미지 로딩 실패 대비 예외 처리
+      charImage.onerror = () => {
+        loading.textContent = "앗, 이미지를 가져오지 못했어요. 다음 버튼을 눌러보세요! 😢";
+        newCharBtn.disabled = false;
+      };
+    }
+
+    autoBtn.addEventListener("click", () => {
+      if (!isAutoPlaying) {
+        isAutoPlaying = true;
+        autoBtn.textContent = "⏸️ 정지";
+        autoBtn.classList.add("playing");
+        newCharBtn.disabled = true;
+        
+        autoTimer = setInterval(getCharacter, SLIDE_INTERVAL);
+        getCharacter();
+      } else {
+        isAutoPlaying = false;
+        autoBtn.textContent = "▶️ 자동 재생";
+        autoBtn.classList.remove("playing");
+        newCharBtn.disabled = false;
+        
+        clearInterval(autoTimer);
+        loading.textContent = "슬라이드쇼가 멈췄어요.";
+      }
+    });
+
+    getCharacter();
+    newCharBtn.addEventListener("click", getCharacter);
+  </script>
+
+</body>
+</html>

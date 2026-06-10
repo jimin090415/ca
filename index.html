@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>최애 캐릭터 명대사 뽑기</title>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/color-thief/2.3.0/color-thief.umd.js"></script>
-
   <style>
     * {
       margin: 0;
@@ -23,6 +21,7 @@
       background: #f5f7fb;
       font-family: "Segoe UI", sans-serif;
       padding: 40px 20px;
+      /* 배경색이 바뀔 때 부드럽게 변하는 효과 */
       transition: background 0.8s ease; 
     }
 
@@ -34,7 +33,7 @@
       padding: 24px;
       text-align: center;
       box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-      transition: background 0.8s ease, box-shadow 0.8s ease;
+      transition: box-shadow 0.8s ease;
     }
 
     h1 {
@@ -169,55 +168,63 @@
   </div>
 
   <script>
-    // 💡 주소 대신 내 폴더 안의 실제 이미지 파일 이름으로 연결!
+    // 💡 캐릭터마다 가장 잘 어울리는 예쁜 고유 색상(color)을 직접 지정해두었어요!
     const CHARACTER_DATA = [
       {
         image: "shin.jpg", 
         name: "신짱구",
         quote: "“예쁜 누나! 혹시 피망 좋아하세요~? 🫑”",
-        desc: "엉뚱하고 유쾌하지만 가족과 흰둥이를 누구보다 아끼는 5살 장난꾸러기"
+        desc: "엉뚱하고 유쾌하지만 가족과 흰둥이를 누구보다 아끼는 5살 장난꾸러기",
+        color: [255, 94, 94] // 신나는 빨간색 짱구 톤
       },
       {
         image: "kazama.jpg",
         name: "김철수",
         quote: "“난 짱구 너랑 수준이 달라서 안 놀아! (하면서 같이 놈) 😤”",
-        desc: "공부도 잘하고 엘리트 같지만 은근히 허당미가 넘치는 귀여운 츤데레"
+        desc: "공부도 잘하고 엘리트 같지만 은근히 허당미가 넘치는 귀여운 츤데레",
+        color: [79, 156, 255] // 깔끔한 파란색 철수 톤
       },
       {
         image: "bo.jpg",
         name: "맹구",
         quote: "“웅아... 내 돌멩이 컬렉션을 보여줄게... 🪨”",
-        desc: "말은 느리지만 가끔 핵심을 찌르는 통찰력을 보여주는 미스터리 사색가"
+        desc: "말은 느리지만 가끔 핵심을 찌르는 통찰력을 보여주는 미스터리 사색가",
+        color: [141, 211, 147] // 돌멩이와 어울리는 연두색 맹구 톤
       },
       {
         image: "masao.jpg",
         name: "훈이",
         quote: "“으앙! 또 짱구가 내 간식을 뺏어 먹었어! 😭”",
-        desc: "눈물도 많고 겁도 많지만 주먹밥을 닮아 친근하고 다정한 친구"
+        desc: "눈물도 많고 겁도 많지만 주먹밥을 닮아 친근하고 다정한 친구",
+        color: [255, 187, 94] // 따뜻하고 귀여운 오렌지 훈이 톤
       },
       {
         image: "doraemon.jpg",
         name: "도라에몽",
         quote: "“진구야! 또 무슨 일이야? 이번만 도와주는 거다! 🐱”",
-        desc: "진구를 위해서라면 주머니에서 어떤 4차원 도구든 꺼내주는 든든한 단짝 친구"
+        desc: "진구를 위해서라면 주머니에서 어떤 4차원 도구든 꺼내주는 든든한 단짝 친구",
+        color: [30, 144, 255] // 도라에몽 시그니처 딥블루 톤
       },
       {
         image: "nobita.jpg",
         name: "노진구",
         quote: "“도라에몽~! 퉁퉁이가 또 내 장난감 뺏어갔어, 도구 좀 꺼내줘! 🥺”",
-        desc: "공부도 운동도 꼴등이지만 실수를 반성하고 다시 일어설 줄 아는 순수함 100% 소년"
+        desc: "공부도 운동도 꼴등이지만 실수를 반성하고 다시 일어설 줄 아는 순수함 100% 소년",
+        color: [240, 230, 140] // 노란 셔츠와 어울리는 카키옐로우 톤
       },
       {
         image: "takeshi.jpg",
         name: "퉁퉁이",
         quote: "“내 노래를 들어라~! 내 노래는 우주 최고다! 🎤”",
-        desc: "노래 실력은 끔찍하지만 의외로 의리가 있고 동생을 엄청 아끼는 골목대장"
+        desc: "노래 실력은 끔찍하지만 의외로 의리가 있고 동생을 엄청 아끼는 골목대장",
+        color: [210, 105, 30] // 퉁퉁이 옷 색상 브라운 초코 톤
       },
       {
         image: "shizuka.jpg",
         name: "신이슬",
         quote: "“진구야, 힘내! 넌 할 수 있을 거야. 🌸”",
-        desc: "피아노 연주와 군고구마를 좋아하는 모두의 친절하고 상냥한 아이돌"
+        desc: "피아노 연주와 군고구마를 좋아하는 모두의 친절하고 상냥한 아이돌",
+        color: [255, 182, 193] // 상냥하고 사랑스러운 핑크 이슬이 톤
       }
     ];
 
@@ -231,8 +238,6 @@
     const charName = document.getElementById("charName");
     const charQuote = document.getElementById("charQuote");
     const charDesc = document.getElementById("charDesc");
-
-    const colorThief = new ColorThief();
 
     let charCount = 0;
     let isAutoPlaying = false; 
@@ -251,6 +256,7 @@
       const randomIndex = Math.floor(Math.random() * CHARACTER_DATA.length);
       const chosen = CHARACTER_DATA[randomIndex];
 
+      // 이미지 소스 설정
       charImage.src = chosen.image;
 
       charImage.onload = () => {
@@ -269,20 +275,16 @@
         charDesc.textContent = chosen.desc;
         infoContainer.style.display = "block";
 
-        // 내 컴퓨터 파일이므로 보안 에러 없이 부드럽게 배경색이 바뀝니다!
-        try {
-          const color = colorThief.getColor(charImage);
-          document.body.style.background = `rgba(${color[0]}, ${color[1]}, ${color[2]}, 0.15)`;
-          document.querySelector('.card').style.boxShadow = `0 15px 35px rgba(${color[0]}, ${color[1]}, ${color[2]}, 0.15)`;
-          charName.style.background = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
-        } catch (colorError) {
-          console.log("색상 추출 실패", colorError);
-          charName.style.background = "#4f7cff";
-        }
+        // 💡 보안 오류 없이, 지정된 예쁜 테마 색상으로 완벽하게 변경됩니다!
+        const color = chosen.color;
+        document.body.style.background = `rgba(${color[0]}, ${color[1]}, ${color[2]}, 0.15)`;
+        document.querySelector('.card').style.boxShadow = `0 15px 35px rgba(${color[0]}, ${color[1]}, ${color[2]}, 0.15)`;
+        charName.style.background = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
       };
       
+      // 혹시 폴더에 사진 이름이 틀렸을 때를 대비한 꼼꼼한 에러 처리
       charImage.onerror = () => {
-        loading.textContent = `앗, 폴더에 '${chosen.image}' 파일이 있는지 확인해 주세요! 😢`;
+        loading.textContent = `앗! 이 폴더 안에 '${chosen.image}' 파일이 실제로 있는지 확인해 주세요! 😢`;
         newCharBtn.disabled = false;
       };
     }
@@ -307,6 +309,7 @@
       }
     });
 
+    // 시작하자마자 첫 번째 캐릭터 뽑기
     getCharacter();
     newCharBtn.addEventListener("click", getCharacter);
   </script>
